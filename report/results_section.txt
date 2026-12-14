@@ -42,11 +42,13 @@ in Section~\ref{sec:setup}.
 
 \subsection{RQ1: Does verification feedback improve detection?}
 DREA catches 58 of the 80 real vulnerabilities (recall 0.725) but raises a false alarm on
-51 of the 80 patched versions (FPR 0.637): most of the time it does not notice that the
-bug has been fixed. Our method raises pairs right from 19 to 28
+51 of the 80 patched versions (FPR 0.637): most of the time it does not take the fix into
+account (Section~\ref{sec:introduction}). Our method raises pairs right from 19 to 28
 (Figure~\ref{fig:pairs}), a significant difference (McNemar $p = 0.016$). The gain comes
 almost entirely from the patched versions: verification feedback turns 22 false alarms
-into correct SECURE answers, and FPR falls from 0.637 to 0.375. The evidence gate removes
+into correct SECURE answers, and FPR falls from 0.637 to 0.375. All 22 fixes are on
+patched versions: our method recovers none of the 22 vulnerabilities DREA missed
+(Explore recovers 3). The evidence gate removes
 three more false alarms but also blocks correct answers, ending at 26 pairs ($p = 0.073$).
 
 \subsection{RQ2: Does it correct flawed reasoning without new false positives?}
@@ -55,7 +57,9 @@ vulnerabilities that DREA caught and the model talked itself out of after feedba
 (recall 0.725 $\rightarrow$ 0.637). The gate makes this trade-off worse (12 real
 vulnerabilities lost). Feedback without new evidence is much worse: Self-Refine also fixes
 22 false alarms but drops 20 real vulnerabilities and ends where DREA started
-(19/80, $p = 1.0$). Discarding unsupported answers without a second chance (Filter, the
+(19/80, $p = 1.0$). The two setups fix only 11 of the same 22 versions, so the shared
+note that the code may be patched does not explain our fixes; the clearer difference is
+in what each breaks, 21 correct answers for Self-Refine against 8 for ours. Discarding unsupported answers without a second chance (Filter, the
 RepoAudit/VERA-style baseline) gets 24 pairs right and is not significant ($p = 0.65$).
 
 \paragraph{Why it drops real bugs.} We read all 8 versions our method broke. Two start
@@ -97,7 +101,10 @@ Our method adds \$17.08 over DREA's round 0 for all 80 pairs (about \$0.21 per p
 4.8 minutes per version. Explore, which gives the model the same follow-up rounds and exploration budget but no
 verifier feedback, also reaches 28/80 ($p = 0.029$) but costs \$58.47 extra and 11.9 minutes per
 version: \$6.50 per additional pair right, against \$1.90 for ours
-(Figure~\ref{fig:cost}). The verifier itself runs locally and costs nothing. On the 40 test
+(Figure~\ref{fig:cost}). On correctness the two are tied: both fix 22 versions, Explore
+breaks 9 and ours 8, and a McNemar test between them gives $p = 1.0$. They do not fix the
+same versions (they disagree on 37, 19 one way and 18 the other), but our only measured
+advantage is cost. The verifier itself runs locally and costs nothing. On the 40 test
 versions built on one of our laptops, a verifier call takes a median of 0.19 seconds; the
 two calls for one version take a median of 5.4 seconds (at most 2 minutes), because the
 first call on a repository builds its code index. That is small next to the model's 4.8
@@ -106,15 +113,18 @@ nothing to send back, or a SECURE answer had no contradicted claim), 67 needed o
 used both; the median extra time per version is 3.9 minutes (at most 19.9), and the mean
 extra Explorer use is 0.37M tokens per version, against 1.34M for Explore.
 
-\paragraph{One feedback round or two?} Stopping after the first round would give 24/80
+\paragraph{One feedback round or two?} We chose $K = 2$ before the test runs
+(Section~\ref{sec:method}); looking back at the test results, stopping after the first round would give 24/80
 pairs (14 fixed, 5 broken, $p = 0.064$) for \$15.59 extra and 4.4 minutes per version. The
 second round, run on 24 versions, changed 11 of their answers: it adds 8 fixes and 3
-breaks, for 28/80 at \$1.49 more. We keep $K = 2$.
+breaks, for 28/80 at \$1.49 more, so the second round was worth its cost.
 
 \paragraph{Is the trade-off worth it?} Against DREA, our method fixes 22 versions and
-breaks 8, a net gain of 9 pairs (19 to 28) for \$1.90 each. The cost is 7 real
-vulnerabilities missed out of 58. Where a false alarm costs a reviewer's time on code that
-is already fixed, this trade is favourable; where missing a bug is unacceptable, DREA's
+breaks 8, a net gain of 9 pairs (19 to 28) for \$1.90 each. It removes 22 false alarms
+and adds one, a net 21 fewer, and loses 7 of 58 real vulnerabilities: the trade pays off
+whenever a missed vulnerability costs less than about three times as much as a false
+alarm ($21/7 = 3$). Where a false alarm costs a reviewer's time on code that is already
+fixed, this can hold; where missing a bug is unacceptable, DREA's
 round-0 answer remains the safer choice, and the gate should not be used.
 
 \begin{figure}[t]

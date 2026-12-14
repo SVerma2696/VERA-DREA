@@ -37,14 +37,21 @@ After round 0, the \emph{verified} setup runs the verifier. Each CONTRADICTED or
 UNRESOLVED claim is sent back as a block with the claim, the finding, the evidence needed
 and a concrete exploration request (for example, ``read \texttt{normalize\_path} and
 check whether it removes \texttt{..}''). A SECURE answer gets a feedback round only if a
-claim is CONTRADICTED; an UNRESOLVED claim alone does not reopen it. Every feedback
-message, in every setup, adds the same note: the code may already be patched, and SECURE
-is the right answer if a protection blocks the path. It also adds two rules: keep
+claim is CONTRADICTED; an UNRESOLVED claim alone does not reopen it, because missing
+evidence does not show that a SECURE answer is wrong. Every feedback message, in every
+setup, adds the same note: the code may already be patched, and SECURE is the right
+answer if a protection blocks the path. We added it because our first development runs
+(Nov 16) called every patched version VULNERABLE, and a follow-up question should not
+suggest that a bug must exist; giving every setup the same text keeps the comparison
+fair. It also adds two rules: keep
 VULNERABLE only with a concrete input that gets past a check on the path, and do not
 switch to another bug or sink without showing attacker input that reaches it. The model
 must end with its full report plus a revision status (CONFIRMED, REVISED or REVERSED).
 A setup stops after $K = 2$ feedback rounds, or earlier when the verifier finds nothing
-to send back or the model confirms its answer.
+to send back or the model confirms its answer. The proposal planned one round; we allowed
+a second because a revised report makes new claims that the first round could not
+check (on the development pairs, the patched \texttt{bot} version became SECURE only in
+round 2), and stopped at two to bound the cost.
 
 \subsection{Setups}
 All setups continue the same round-0 conversation, so differences come only from the
@@ -57,55 +64,63 @@ follow-up step:
     (more compute, no verifier).
   \item \textbf{Verified} (ours): verifier findings as feedback, as above.
   \item \textbf{Verified + gate} (ours): after the last round, a VULNERABLE answer whose
-    trigger path, evidence or root cause is still CONTRADICTED becomes SECURE.
+    trigger path, evidence or root cause is still CONTRADICTED becomes SECURE. These are
+    the claims a VULNERABLE verdict rests on (where the bug is, how input reaches it, and
+    the code that shows it); UNRESOLVED claims are not used, since incomplete is not
+    the same as false.
   \item \textbf{Filter}: the verify-then-discard approach of VERA~\cite{vera} and RepoAudit~\cite{repoaudit}: round
     0's VULNERABLE answer is replaced by SECURE if any of those claims is CONTRADICTED.
     It makes no extra model calls.
 \end{itemize}
 To make Explore and Verified comparable, every feedback round in every setup may spend
 at most 500{,}000 Explorer tokens. Once the budget is used, no new Explorer call starts
-and the Planner gives its final answer without tools.
+and the Planner gives its final answer without tools. We set the budget on the
+development pairs: without a cap, Explore used about 2.4M Explorer tokens per version
+and a job cost about \$0.90; with 500{,}000 per round a job cost about \$0.51, enough
+for several file reads per round and cheap enough for us to pay for all 80 test pairs.
 
 \subsection{Tuning}
-We tuned only on the development pairs (Section~\ref{sec:setup}). Before tuning, our
-method broke more answers than it fixed (3 of 11 pairs right against DREA's 4). On the
-patched versions the model saw the fix every time and then either switched to a
-different bug or argued the fix was not enough. Six changes followed: accepting quotes in
-every format, skipping standard-library and method calls in the symbol check, not
-reopening SECURE answers without a contradiction, the two rules above, protection checks
-for four more CWEs, and a write-up of two benchmark labels the model disputed
-(Section~\ref{sec:limitations}). Section~\ref{sec:verifier} gives the effect of the
-verifier changes on the development pairs.
+We tuned only on the development pairs (Section~\ref{sec:setup}). Before tuning, on the
+11 development pairs, Verified got 3 pairs right and Verified + gate only 1, against
+DREA's 4, so feedback broke more answers than it fixed. On the patched versions the
+model saw the fix every time and then either switched to a different bug or argued the
+fix was not enough. Five changes followed: accepting quotes in every format, skipping
+standard-library and method calls in the symbol check, not reopening SECURE answers
+without a contradiction, the two rules above, and protection checks for four more CWEs.
+We also checked two benchmark labels the model disputed (Section~\ref{sec:limitations}).
+The reruns after these changes redrew DREA's round 0 on four pairs, so after tuning
+DREA gets 3 of the 11; Section~\ref{sec:verifier} gives the final development numbers.
 
 \subsection{Design choices}
 \label{sec:choices}
-DREA's weakness on RepoPairBench is false alarms: it calls 51 of the 80 patched versions
-VULNERABLE, usually because it never reads the check that the fix added. We considered
-five ways to fix this and chose verifier feedback for the reasons below.
+The improvement we target is fewer false alarms on patched code: DREA calls 51 of the
+80 patched test versions VULNERABLE (Section~\ref{sec:introduction}). We considered five ways to
+fix this before the code freeze. Each bullet gives the reason we had then; the test
+results in Section~\ref{sec:results} bear them out.
 \begin{itemize}
-  \item \textbf{More exploration} (our Explore setup). Letting the model read more on its
-    own reaches the same 28/80, but it decides what to read itself, so it spends 3.4 times
-    as much (\$58.47 against \$17.08). We wanted the extra reading to be aimed at the
-    claims that are wrong.
-  \item \textbf{Self-critique} (Self-Refine). It costs almost nothing, but with no new
-    evidence the model changes correct answers as often as wrong ones (22 fixed, 21
-    broken), so it cannot tell a real fix from a missed one.
-  \item \textbf{Verify and discard} (Filter; VERA, RepoAudit). Discarding contradicted
-    answers is free, but it can only turn VULNERABLE into SECURE, cannot correct the
-    explanation, and throws away answers whose claims are only incomplete. It reaches
-    24/80, not significantly better than DREA.
-  \item \textbf{A language-model checker.} A second model could judge the claims, but it
-    adds cost and its own errors: our GPT-4.1 judge rated all 38 of Self-Refine's correct
-    answers accurate, although Self-Refine gets no new evidence. A rule-based verifier is free, deterministic and cannot be
-    talked into agreeing.
+  \item \textbf{More exploration} (our Explore setup). The fix is usually within reach,
+    so reading more should help, but a model that chooses what to read reads broadly.
+    On the development pairs before tuning, Explore already cost \$17.88 extra against
+    \$3.97 for verifier feedback. On the test pairs it reaches the same 28/80 at 3.4 times
+    the cost.
+  \item \textbf{Self-critique} (Self-Refine). It is nearly free, but without new evidence
+    the model has nothing to settle a disputed claim with, so it should change right and
+    wrong answers alike. On the development pairs it fixed 2 versions and broke 3; on the
+    test pairs, 22 and 21.
+  \item \textbf{Verify and discard} (Filter; VERA, RepoAudit). It is free, but it can only
+    turn VULNERABLE into SECURE: it cannot recover a missed bug or correct an explanation,
+    and it ignores claims that are only incomplete (UNRESOLVED), since settling them needs
+    more reading. We kept it as a baseline. On the test pairs it reaches 24/80, not
+    significantly better than DREA.
+  \item \textbf{A language-model checker.} A second model adds cost and errors of its own,
+    and a model can be talked into agreeing; a rule-based check is free and repeatable.
+    The GPT-4.1 judge we use for lucky hits shows the risk: it rates all 38 of
+    Self-Refine's correct answers accurate, although Self-Refine sees no new evidence.
   \item \textbf{Verifier feedback} (ours). The verifier tells the model which claims
     failed and what to read, and the model gets a second chance, so it can fix a false
     alarm instead of only losing it.
 \end{itemize}
 The other choices follow from fairness and cost. DREA is unchanged and every setup starts
 from the same round-0 answer, so differences come only from the follow-up step; all
-setups share the same Explorer budget per round. A SECURE answer is reopened only on a contradicted claim,
-because on the development pairs reopening on unresolved claims broke correct SECURE
-answers. We stop after $K = 2$ rounds because the second round still adds four pairs for
-\$1.49 (Section~\ref{sec:results}). The reasons for the benchmark, the model, the
-split and the measures are given in Section~\ref{sec:setup}.
+setups share the same Explorer budget per round. The reasons for the benchmark, the
+model, the split and the measures are given in Section~\ref{sec:setup}.

@@ -39,14 +39,27 @@ claims, identifies missing evidence or uninspected callees, directs the Explorer
 to retrieve the specific source-code definitions required, and forces the Planner
 to confirm, revise, or reject its original hypothesis based on additional evidence.
 In this project, we evaluate whether verification-guided feedback improves
-vulnerability detection accuracy and reduces Lucky Hits compared with standard
-repository exploration and unguided self-revision, while measuring false-positive
-regressions and the additional computational and inference costs required.
+vulnerability detection accuracy compared with standard repository exploration and
+unguided self-revision, while measuring false-positive regressions and the additional
+computational and inference costs required; we also check whether it reduces Lucky Hits.
+
+% Added in revision (Saksham, Dec 13): the improvement we target, with numbers.
+The improvement we target is DREA's main weakness on RepoPairBench: false alarms on
+patched code. With DeepSeek V3.2, DREA calls 51 of the 80 patched test versions
+VULNERABLE. The fix is rarely out of reach: in 48 of these 51 versions, the lines the
+fix added are inside the target function that DREA is shown. Yet in 25 of them DREA's
+report quotes none of those lines, and in the other 23 it quotes the fix and still
+reports a vulnerability. A verifier that checks each claim against the code, including
+whether a protection sits on the reported path, can make the model deal with the fix.
+Lucky hits are a second question, which we measure but do not target.
 
 % Added during the merge (Saksham): a short summary of what we found, so the
 % introduction states the results. Renan, edit freely.
 On the 80 held-out test pairs of RepoPairBench, verification feedback raises the pairs
 answered correctly from 19 to 28 (McNemar $p = 0.016$), mostly by turning false alarms
 on patched code into correct SECURE answers, at about \$0.21 extra per pair and under a
-third of the cost of unguided exploration for the same score. It does not make the model
-name the right bug more often, and it loses 7 real vulnerabilities that DREA caught.
+third of the cost of unguided exploration for the same score. Self-Refine fixes as
+many false alarms but breaks 21 correct answers against our 8, so the verifier's main
+value is protecting correct answers while fixing wrong ones. Our method recovers none of
+the vulnerabilities DREA missed, loses 7 that DREA caught, and does not make the model
+name the right bug more often.

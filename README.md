@@ -3,11 +3,35 @@
 Evidence-guided self-correction for repository-level vulnerability detection.
 
 Team: Saksham Verma, Renan Solak, Tamanna Chandak, Raj Kangriwala.
-Final deadline: **Tue Dec 15** (Shayan, Dec 7 check-in); we aim to submit Mon Dec 14 by 8 PM.
+Final report submitted to the TA on **Mon Dec 14, 2026** (deadline Tue Dec 15).
 
 Built on DREA (Sun & Meng, 2026, https://github.com/huhusmang/DREA); DREA's
 original README is in `DREA_README.md`. DREA's license is not finalized
 (see `LICENSE`), so keep this repository **private**.
+
+## Start here
+
+- **Final report:** [`report/VERA-DREA_report.pdf`](report/VERA-DREA_report.pdf). Its LaTeX
+  sources are in `report/` as `.txt` files (see "Report" below).
+- **Main result** (80 held-out test pairs of RepoPairBench, DeepSeek V3.2): DREA gets 19/80
+  pairs right; with our verifier feedback it gets **28/80** (McNemar p = 0.016) for
+  $17.08 extra over all 80 pairs. Unguided exploration also reaches 28/80, but at
+  $58.47. Full table: `code/results/summary_deepseek-v3.2_test.csv`.
+- **Where things are:** the pipeline is in `code/` (`feedback_loop.py`, `run_batch.py`), the
+  verifier in `code/core/verifier.py`, results and figures in `code/results/`, the benchmark
+  list in `data/`, and the report in `report/`.
+
+### Branches and tags
+
+| Branch / tag | What is on it | Status |
+|---|---|---|
+| `main` | The final version: code, results, README and report. Same as `saksham-pipeline` as of Dec 14. | Final |
+| `saksham-pipeline` | The working branch where the pipeline was built and everyone's work was merged (it contains `raj-verifier` and `tamanna-eval`). | Final, same as `main` |
+| `raj-verifier` | Raj's verifier tuning: standard-library and method-call filtering (#2) and protection checks for CWE-601/79/502/94 (#5), Nov 28. | Merged into `saksham-pipeline` |
+| `tamanna-eval` | Tamanna's lucky-hit script (`lucky_hits.py`) and the first development results, Nov 24. | Merged into `saksham-pipeline` |
+| `raj-baseline` | Raj's first prototype (`vera_drea_mvp.py`) on a small hand-made benchmark, Nov 15-16, before we moved to DREA's code and RepoPairBench. | Kept for history, not merged |
+| tag `v1-frozen` | The code frozen on Nov 29, before any test pair was run. | Tag |
+| tag `v1.1-frozen` | `v1-frozen` plus a fix for a Windows dataset build error; all test runs used it. | Tag |
 
 ## Research questions
 1. Does verification feedback improve actual **detection**, not just explanations?
@@ -16,7 +40,7 @@ original README is in `DREA_README.md`. DREA's license is not finalized
 
 ## How to reproduce the results
 
-1. **Setup** (section "Setup (everyone)" below): clone, `git checkout saksham-pipeline`,
+1. **Setup** (section "Setup (everyone)" below): clone (branch `main`),
    `cd code`, `uv sync`, `uv run smoke_test.py`, and an OpenRouter key in `code/.env`.
 2. **Test runs** (section "Shared test runs"): the frozen code is tag `v1.1-frozen`;
    `uv run run_batch.py --split test --build --model deepseek-v3.2 --workers 2` runs all 80
@@ -96,7 +120,7 @@ Free options we checked (Nov 24, from Shayan's suggestions):
   would no longer match DREA's setup. We keep the same model for every condition,
   as Shayan asked.
 
-## Status (Thu Dec 3)
+## Status and history (as of Thu Dec 3; the final results are in the report)
 - **Test runs (Plan A): all 80 pairs done.** Saksham (`--start 0`, Dec 1), Renan
   (`--start 20`, Dec 1), Raj (`--start 40`, Dec 2) and Tamanna (`--start 60`, Dec 3) each
   have 40/40 jobs complete, checked job by job, with their logs on the shared Drive.
@@ -249,9 +273,9 @@ OpenRouter account, and writes one report section.
       plus fix #2; pushed to `raj-verifier`. Smoke test ALL PASS.
 - [x] **Sun Nov 29 - Wed Dec 2:** your test pairs: 40/40 jobs, logs on the Drive (Dec 2,
       on time).
-- [ ] **Sat Dec 5:** draw Figure 1 (the pipeline overview: DREA round 0, verifier,
-      targeted Explorer requests, evidence gate) to replace the text box in the proposal.
-- [ ] **Mon Dec 7:** report section "Verifier design" (checks, failure codes, examples).
+- [x] **Figure 1** (the pipeline overview, TikZ, `report/pipeline_figure.txt`) and the
+      report section "Verifier Design" (checks, failure codes, examples): sent Fri Dec 11,
+      1:54 AM; both are in the report.
 
 ### Renan: setup, budget, TA check-in and report assembly
 - [x] **Sun Nov 22:** shared Google Drive folder for the logs.
@@ -263,11 +287,9 @@ OpenRouter account, and writes one report section.
       `uv run run_batch.py --model deepseek-v3.2 --ids 193c77fa --types vul --conditions none --build --workers 1`;
       post "ready" in Discord.
 - [x] **Sun Nov 29 - Wed Dec 2:** your test pairs: 40/40 jobs, logs on the Drive (Dec 1).
-- [ ] **Mon Dec 7:** report sections "Introduction" and "Related work"
-      (DREA, VERA, RepoAudit, Self-Refine, JITVul).
-- [ ] **Wed Dec 9:** assemble the full report in the shared TeXlyre project
-      (merge everyone's sections, references, figures).
-- [ ] **Sun Dec 13:** final read-through; check the page limit and the template.
+- [x] **Report sections "Introduction" and "Related Work"** (DREA, VERA, RepoAudit,
+      Self-Refine, JITVul): sent Fri Dec 11, 10:10-10:42 PM; both are in the report.
+- [x] **Assembling the report** in the shared TeXlyre project: done by Saksham (Dec 6-11).
 
 ### Tamanna: evaluation and results (away Wed Nov 25 - Mon Nov 30)
 - [x] **Tue Nov 24:** sent her share.
@@ -292,10 +314,10 @@ OpenRouter account, and writes one report section.
 - [x] **Wed Dec 9:** check every number in the Results draft against
       `code/results/summary_deepseek-v3.2_test.csv` and tell Saksham about any mismatch.
       Done Tue Dec 8: all numbers match; she also rewrote the hand-check sentence.
-- [ ] **Thu Dec 10 (night):** report section "Experimental Setup" (`report/setup_section.txt`,
-      about 1 page): the benchmark, the dev/test split and code freeze, the model and runs,
-      and the measures, each with the reason we chose it. The file has the facts for each
-      part as notes; write them up in your own words in the TeXlyre project.
+- [x] **Report section "Experimental Setup"** (the benchmark, the dev/test split and code
+      freeze, the model and runs, and the measures, each with its reason): sent Fri Dec 11,
+      10:33 PM; it is in the report.
+- [x] **Sat Dec 12:** read the full draft and shared a detailed review, applied on Sun Dec 13.
 
 ### Saksham: pipeline and method
 - [x] Feedback loop, prompts, batch runner, analysis script, smoke test, Windows fixes,
@@ -340,13 +362,11 @@ OpenRouter account, and writes one report section.
 - [x] **Sun Dec 6:** did Tamanna's results build so it was ready before the check-in
       (short on time): test tables and figures, dev lucky-hit re-run, her hand-check cases, and a
       first draft of the Results section.
-- [ ] **Mon Dec 7, 12:20-12:40:** present the system, the results and the wrap-up plan at
-      the final TA check-in.
-- [ ] **Report section "Method"** (pipeline, verifier checks, feedback, evidence gate,
-      Explorer budget, setups, tuning and freeze): first draft in TeXlyre on Mon Dec 7
-      (`method_section.tex`); finish it by Fri Dec 11.
-- [ ] **Report section "Results"** (main table, fixed/broken/new FP, McNemar tests, cost
-      table, figures): first draft in TeXlyre on Sun Dec 6; finish it by Fri Dec 11.
+- [x] **Mon Dec 7, 12:20-12:40:** presented the system, the results and the wrap-up plan
+      at the final TA check-in (over Zoom).
+- [x] **Report sections** "Method", "Results", "Discussion", "Limitations", "Conclusion"
+      and the abstract; merged everyone's sections into the full draft (Fri Dec 11);
+      applied the review (Sun Dec 13); submitted the report to the TA (Mon Dec 14).
 
 ### Everyone
 - [x] **Mon Dec 7, 12:20-12:40:** final TA check-in with Shayan (graded). All four attend.
@@ -354,8 +374,8 @@ OpenRouter account, and writes one report section.
       analysis"): all 30 done by Mon Dec 7, 10:10 AM (Saksham 8, Tamanna's 7 by Saksham,
       Renan 7, Raj 8), in the shared Google Sheet (link in Discord);
       `code/results/handcheck_test.csv` is the committed copy.
-- [ ] Read the full draft by Sat Dec 12 and leave comments (TeXlyre, link in Discord).
-      If TeXlyre doesn't open for you, read the copy in `report/` on this branch.
+- [x] **Fri Dec 11 - Mon Dec 14:** full draft shared for comments (Fri Dec 11), revised
+      version shared (Sun Dec 13), final report submitted (Mon Dec 14).
 
 ## Report
 
@@ -366,8 +386,8 @@ them to `.tex` to compile) and the result figures (`fig_pairs_right_test.png`,
 authors: Introduction and Related Work (Renan), Method, Results, Discussion, Limitations
 and Conclusion (Saksham), Verifier Design and Figure 1 (Raj), Experimental Setup
 (Tamanna). References are a plain `thebibliography` list (no BibTeX
-needed): add an entry to `references_section` and cite it with `\cite{key}`. The shared TeXlyre project is the working
-copy; the final PDF goes in `report/` after we submit. Overhead of the verifier itself
+needed): add an entry to `references_section` and cite it with `\cite{key}`. The shared TeXlyre project was the working
+copy; the submitted PDF is `report/VERA-DREA_report.pdf`. Overhead of the verifier itself
 (free, no API calls): `uv run time_verifier.py --split test --dataset-dir <dataset>`.
 
 ## Shared test runs (after the freeze, Sun Nov 29)

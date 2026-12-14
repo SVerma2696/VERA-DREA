@@ -14,15 +14,14 @@ cannot tell whether the bug the model names is the bug the developers fixed, bec
 code supports many plausible claims. A wrong but well-supported explanation passes every
 check, so feedback rarely gives the model a reason to change it.
 
-\paragraph{Why targeted feedback beats the alternatives.} Explore reaches the same 28/80
-pairs, which shows the missing information is in the repository; the difference is
-cost. Explore must find the relevant check on its own and spends 1.34M Explorer tokens
-per version to do so, against 0.37M for ours, because the verifier names the function
-to read. Self-Refine shows that a second look without new evidence is not enough: it
-fixes 22 versions and breaks 21. Filter shows that discarding is not enough either: it
-can only remove a VULNERABLE answer, so it fixes 11 versions instead of 22 and is not
-significantly better than DREA. The useful ingredient is evidence aimed at the claim that
-is wrong.
+\paragraph{What targeted feedback adds.} Against Explore, it adds no accuracy: both
+reach 28/80, which shows the missing information is in the repository. What it adds is
+efficiency, because the verifier names the function or guard to read (0.37M Explorer
+tokens per version against 1.34M). Against Self-Refine, both fix 22 false alarms, but
+only 11 of them are the same, and Self-Refine breaks 21 correct answers against our 8.
+The key improvement is therefore twofold: evidence aimed at the failed claim fixes false
+alarms, and the same evidence keeps the model from talking itself out of correct
+answers. Filter, which can only discard, fixes 11 versions instead of 22.
 
 \paragraph{Measuring lucky hits is the harder problem.} The GPT-4.1 judge and the strict
 check disagree sharply, and our hand-check of 30 answers sides with the strict check
@@ -32,8 +31,9 @@ no new evidence. The strict check has its own errors (a helper of the real funct
 neighbouring CWE, a parsing slip), but they are visible and can be fixed. Claims about
 reasoning quality from an LLM judge alone should be read with caution.
 
-\paragraph{When to use it.} The method trades 7 of 58 real vulnerabilities for 22 fewer
-false alarms. That is a good trade where reviewers' time is the scarce resource, such as
+\paragraph{When to use it.} The method trades 7 of 58 real vulnerabilities for a net
+21 fewer false alarms, which pays off when a missed vulnerability costs less than about
+three false alarms. That is a good trade where reviewers' time is the scarce resource, such as
 checking whether a patch closed a reported bug or triaging alerts on code that is already
 fixed. Where a missed vulnerability is costly, DREA's round-0 answer should be kept
 alongside the revised one, and the evidence gate should not be used, since it loses 12

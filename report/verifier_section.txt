@@ -44,7 +44,8 @@ verification rounds on the same repository incur no re-parsing overhead.
 Following VERA's failure taxonomy~\cite{vera}, the verifier evaluates each
 extracted claim through \texttt{check\_from\_code()}, assigning one of four statuses:
 \texttt{SUPPORTED}, \texttt{CONTRADICTED} (refuted by source code), \texttt{UNRESOLVED}
-(required code evidence is missing from the report), or \texttt{UNCHECKED}.
+(required code evidence is missing from the report), or \texttt{UNCHECKED}, for a claim
+no check applies to, such as the CWE type; an \texttt{UNCHECKED} claim never triggers feedback or the gate.
 Table~\ref{tab:verifier_checks} summarizes the five deterministic checks, their failure
 codes, and how each finding drives the feedback loop.
 
@@ -59,7 +60,7 @@ codes, and how each finding drives the feedback loop.
     Check & VERA code / label & Status & Trigger and action \\
     \midrule
     1. Quote grounding & F1 (evidence integrity) & \texttt{CONTRADICTED} &
-      Most quoted lines absent from target/repo; ask the model to re-quote the actual code. \\
+      More than half of the quoted lines absent from target/repo (one paraphrased line should not sink a claim); ask the model to re-quote the actual code. \\
     2. Root-cause location & F1 \texttt{HALLUCINATED\_SYMBOL} / F2 \texttt{UNGROUNDED\_CLAIM} &
       \texttt{CONTRADICTED} / \texttt{UNRESOLVED} &
       Named function missing from the repo (\texttt{CONTRADICTED}) or defined outside the
@@ -69,8 +70,8 @@ codes, and how each finding drives the feedback loop.
       Non-builtin, non-stdlib symbols in the path or checked operations missing or unquoted;
       skip \texttt{self.}/object calls; request an Explorer lookup for repo helpers. \\
     4. Uninspected callees & F5 \texttt{UNINSPECTED\_CALLEE} & \texttt{UNRESOLVED} &
-      Target calls repo helpers that were never quoted (capped at 3); generate concrete
-      Explorer requests to read each callee. \\
+      Target calls repo helpers that were never quoted (capped at 3, so a round asks for a
+      few targeted reads that fit its token budget); generate concrete Explorer requests to read each callee. \\
     5. CWE protections & F6 \texttt{PROTECTION\_PRESENT} & \texttt{CONTRADICTED} &
       On \texttt{VULNERABLE} verdicts, a CWE-specific guard found in the target or a cited
       helper without a bypass argument; ask the model to check the guard or give a bypass input. \\
@@ -139,7 +140,7 @@ development logs uncovered three main sources of error that we fixed before free
     development pair, where a quote-parsing miss had forced a correct \texttt{SECURE}
     verdict into a false alarm.
 \end{enumerate}
-Over all six tuning changes (Section~\ref{sec:method}), \emph{Filter} on the 11
+Over all the tuning changes (Section~\ref{sec:method}), \emph{Filter} on the 11
 development pairs went from 0/11 pairs right to 6/11 (17/22 versions) and
 \emph{Verified + gate} from 1/11 to 6/11, with no answer broken relative to DREA's
 round 0 (3/11 pairs, 13/22 versions). Because we tuned on these pairs, the test results
@@ -152,8 +153,8 @@ turned DREA's false alarm into a correct \texttt{SECURE} answer
 (Section~\ref{sec:results}). Its main blind spot is other languages: \texttt{RepoIndex}
 parses only Python, so claims about C++ kernels in two TensorFlow pairs were marked
 \texttt{CONTRADICTED}, causing 2 of our 8 test regressions
-(Section~\ref{sec:limitations}). Treating non-Python symbols as \texttt{UNCHECKED} would
-remove this failure mode.
+(Section~\ref{sec:limitations}). Marking claims about non-Python code as \texttt{UNCHECKED},
+so that they trigger no feedback, would remove this failure mode.
 
 \subsection{Efficiency and Cost Control}
 The verifier makes no model calls, so it costs nothing to run, and it caches its index

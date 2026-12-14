@@ -18,14 +18,15 @@
 
 \begin{abstract}
 LLM agents such as DREA can audit a whole repository for vulnerabilities, but on
-RepoPairBench DREA raises a false alarm on 51 of 80 patched versions: it usually never
-reads the check that the fix added. VERA-DREA keeps DREA unchanged and adds a rule-based
+RepoPairBench DREA raises a false alarm on 51 of 80 patched versions: the fix's code is
+usually in front of it, but it ignores or argues around the check that the fix added. VERA-DREA keeps DREA unchanged and adds a rule-based
 verifier that checks each claim in DREA's report against the code and sends the failed
 claims back to the model as targeted feedback. On 80 held-out pairs with DeepSeek V3.2,
 this raises pairs answered correctly from 19 to 28 (McNemar $p = 0.016$), turning 22
 false alarms into correct answers with one new false alarm, at \$0.21 extra per pair,
-under a third of the cost of unguided exploration for the same score. The trade-off is
-7 real vulnerabilities lost, and feedback does not reduce lucky hits: the model still
+under a third of the cost of unguided exploration for the same score. Self-Refine fixes
+as many false alarms but breaks 21 correct answers against our 8. The trade-off is 7 real
+vulnerabilities lost and none of DREA's misses recovered, and feedback does not reduce lucky hits: the model still
 names the wrong bug as often as before.
 \end{abstract}
 

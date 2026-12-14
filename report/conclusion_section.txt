@@ -5,15 +5,19 @@
 \label{sec:conclusion}
 
 DREA finds most real vulnerabilities in RepoPairBench but raises a false alarm on 51 of
-the 80 patched versions, usually because it never reads the check the fix added. VERA-DREA
+the 80 patched versions, usually because it ignores or argues around the check the fix added. VERA-DREA
 keeps DREA unchanged and adds a rule-based verifier whose findings go back to the model
 as targeted feedback. On the 80 held-out test pairs this raises pairs answered correctly
 from 19 to 28 (McNemar $p = 0.016$): 22 false alarms become correct SECURE answers and
-only one new one appears. It costs \$17.08 extra for all 80 pairs, about 21 cents a pair,
+only one new one appears. Self-Refine fixes as many false alarms but breaks 21 correct answers against our
+8, so the verifier's value lies as much in protecting correct answers as in fixing wrong
+ones. It costs \$17.08 extra for all 80 pairs, about 21 cents a pair,
 less than a third of what unguided exploration needs for the same score, and the verifier
 itself runs locally for free.
 
-The gain has two limits. The model talks itself out of 7 real vulnerabilities, four of
+The gain has three limits. Our method recovers none of the vulnerabilities DREA
+missed, and it ties unguided exploration on accuracy; its advantage there is cost. The
+model talks itself out of 7 real vulnerabilities, four of
 them because of gaps in the verifier or the exploration, such as claims about C++ code the
 verifier cannot read. And feedback does not make the model name the right bug more often:
 by our strict check and our hand-check, lucky hits stay at about two thirds. Verification

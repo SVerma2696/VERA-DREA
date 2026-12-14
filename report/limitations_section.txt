@@ -7,11 +7,8 @@
 \paragraph{Small tuning set, one model, one run.} We tuned on 11 development pairs, so
 some choices may fit those pairs. Every setup was run once with one model (DeepSeek
 V3.2); we do not know how much the numbers would move between runs or with another
-model. Our DREA baseline gets 19 of 80 test pairs right (24\%), below the 30--42\% the
-DREA paper reports~\cite{drea}, which ran the Explorer as a separate local model and
-scored all 100 pairs; our absolute numbers are therefore not directly comparable with
-theirs. All our setups share the same round-0 answers, so the comparisons between them
-are not affected.
+model. Our DREA baseline is also weaker than the DREA paper's
+(Section~\ref{sec:setup}).
 
 \paragraph{Our method drops real bugs.} Feedback makes the model reconsider correct
 answers too: our method loses 7 real vulnerabilities that DREA caught, and the gated
@@ -48,5 +45,6 @@ VULNERABLE and argued that the fix was not enough. We checked both.
 Both pairs are development pairs. The same Calendarinho CVE also appears in one test
 pair, where the ``vulnerable'' version already contains the redirect check and the
 commit only removes two \texttt{print} statements; our method answers SECURE there and is
-counted as wrong. Such cases show that some disagreements with the benchmark are arguable
+counted as wrong. Leaving this pair out does not change the comparison (19 against 28
+of 79 pairs); counting our answer as right would give 29/80. Such cases show that some disagreements with the benchmark are arguable
 rather than plainly wrong.

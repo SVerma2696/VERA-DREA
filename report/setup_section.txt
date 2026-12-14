@@ -23,7 +23,8 @@ in the same setting as theirs.
 We split our 100 pairs into two parts: 20 development pairs for tuning and 80 test pairs
 for the final results. The split is fixed: the pairs are ordered by a SHA-1 hash of their
 id and the first 20 become the development pairs, so none of us chose which pairs went
-where. While tuning, we ran 11 of the 20 development pairs in full. We froze the code
+where. While tuning, we ran 11 of the 20 development pairs in full, because we paid for the
+runs ourselves: before the Explorer budget, those 11 pairs alone cost \$23.43. We froze the code
 on November 29 (git tag \texttt{v1-frozen}; \texttt{v1.1-frozen} only fixes a Windows
 dataset build error) before running any test pair. We did this because tuning on
 the test pairs would make our results look better than they are, and a hash split cannot
@@ -38,16 +39,23 @@ took 10 to 47 minutes and cost about \$0.67. Each of the four authors ran 20 tes
 (40 jobs) on their own laptop with the frozen code. All 160 jobs finished, and we checked
 every log job by job. Every setup was run once. All follow-up setups had the same
 Explorer budget of 500{,}000 tokens per feedback round, so that Explore and Verified are
-compared at the same exploration budget. The runs cost about \$125 in API credit in
-total, paid by the four of us.
+compared at the same exploration budget. At list prices the 160 test jobs come to about
+\$107; together with the development runs and reruns, we used about \$125 of the \$158
+of API credit we bought, paid by the four of us.
+
+Our DREA baseline gets 19 of 80 test pairs right (24\%), below the 30--42\% the DREA
+paper reports~\cite{drea}. The paper runs the Explorer as a separate, locally deployed
+model and scores all 100 pairs; we use DeepSeek V3.2 for both agents and score the 80
+test pairs. Our absolute numbers are therefore not directly comparable with theirs, but
+every setup starts from the same round-0 answers, so the comparisons between our setups
+are not affected.
 
 \subsection{Measures}
 Our main measure is \emph{pairs right} (P-C): a pair counts only if the model calls the
 vulnerable version VULNERABLE and the patched version SECURE. We chose it because it
 rewards telling buggy code from fixed code: a model that always says VULNERABLE gets
 every vulnerable version right but no pair. It is also the score used in the DREA paper,
-so our numbers are on the same scale as theirs (Section~\ref{sec:limitations} explains why
-the absolute numbers still differ). We also report \emph{recall}
+so our numbers are on the same scale as theirs. We also report \emph{recall}
 (vulnerable versions caught) and the \emph{false-alarm rate} (FPR, patched versions
 called VULNERABLE). To see what each setup changed, we count \emph{fixed} and
 \emph{broken} versions, which a setup turned from wrong to right or from right to wrong
@@ -55,8 +63,10 @@ compared with DREA's round-0 answer, and \emph{new false alarms}, patched versio
 DREA answered correctly and the setup turned into a false alarm. We test each setup
 against DREA with McNemar's exact test~\cite{mcnemar} on per-version correctness; every setup answers
 the same 160 versions, so a paired test is the right choice. For cost, we report the
-extra API cost over DREA's round 0 at list prices (\$0.26 per million input tokens for
-DeepSeek V3.2) and the cost per extra pair right.
+extra API cost over DREA's round 0 and the cost per extra pair right. We price every
+token at DeepSeek V3.2's list price for input, \$0.26 per million; output tokens cost
+\$0.38 per million, but our logs are mostly input tokens, so this is close to the list
+price, and prompt caching makes the real bill lower.
 
 We also measure \emph{lucky hits}: correct VULNERABLE answers given for the wrong reason.
 We use three measures:

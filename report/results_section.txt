@@ -60,7 +60,7 @@ vulnerabilities lost). Feedback without new evidence is much worse: Self-Refine 
 (19/80, $p = 1.0$). The two setups fix only 11 of the same 22 versions, so the shared
 note that the code may be patched does not explain our fixes; the clearer difference is
 in what each breaks, 21 correct answers for Self-Refine against 8 for ours. Discarding unsupported answers without a second chance (Filter, the
-RepoAudit/VERA-style baseline) gets 24 pairs right and is not significant ($p = 0.65$).
+VERA-style baseline) gets 24 pairs right and is not significant ($p = 0.65$).
 
 \paragraph{Why it drops real bugs.} We read all 8 versions our method broke. Two start
 from a verifier mistake: in two TensorFlow pairs the claims are about C++ kernels, which

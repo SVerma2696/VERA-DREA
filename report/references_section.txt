@@ -18,13 +18,6 @@ Vulnerability Reasoning.
 \newblock \emph{arXiv preprint arXiv:2610.06366}.
 \newblock \url{https://arxiv.org/abs/2610.06366}.
 
-\bibitem{repoaudit}
-J.~Guo, C.~Wang, X.~Xu, Z.~Su, and X.~Zhang. 2025.
-\newblock RepoAudit: An Autonomous LLM-Agent for Repository-Level Code Auditing.
-\newblock In \emph{Proceedings of the 42nd International Conference on Machine Learning
-(ICML)}, PMLR 267, 21083--21100.
-\newblock \url{https://proceedings.mlr.press/v267/guo25n.html}.
-
 \bibitem{selfrefine}
 A.~Madaan et~al. 2023.
 \newblock Self-Refine: Iterative Refinement with Self-Feedback.

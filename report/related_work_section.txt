@@ -3,14 +3,7 @@
 \label{sec:related-work}
 \subsection{Repository-Level Vulnerability Detection}
 Repository-level vulnerability detection seeks to identify security flaws that
-span multiple functions or modules. Guo et al. introduced RepoAudit, an
-autonomous LLM agent that performs demand-driven, path-sensitive data-flow
-analysis across files using Initiator, Explorer, and Validator modules~\cite{repoaudit}.
-While effective for memory-safety bugs such as null-pointer dereferences and
-use-after-free errors, RepoAudit incurs high computational overhead and bounds
-interprocedural depth to four functions~\cite{repoaudit}.
-
-More recently, Sun and Meng proposed DREA, which decouples high-level security
+span multiple functions or modules. Sun and Meng proposed DREA, which decouples high-level security
 reasoning (the Planner) from token-intensive repository navigation (a
 lightweight, locally deployed Explorer)~\cite{drea}. Evaluated on RepoPairBench---a
 benchmark of 100 Python vulnerability/fix pairs spanning 48 CWE categories---DREA

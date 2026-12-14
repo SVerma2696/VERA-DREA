@@ -58,7 +58,7 @@ Every number in the report comes from `code/results/` and these commands.
 | `explore` | more exploration, model picks what to check | is it just more compute? |
 | `verified` | **ours**: claim-level audit + targeted Explorer requests | the method |
 | `verified+gate` | ours + evidence gate (VULNERABLE needs uncontradicted evidence) | does the gate cut false positives? |
-| `filter` | verify-then-discard (RepoAudit/VERA style), no feedback | is correcting better than discarding? |
+| `filter` | verify-then-discard (VERA style), no feedback | is correcting better than discarding? |
 
 ## Models and OpenRouter
 We run every model through **OpenRouter** (openrouter.ai): one account gives us
@@ -287,7 +287,7 @@ OpenRouter account, and writes one report section.
       `uv run run_batch.py --model deepseek-v3.2 --ids 193c77fa --types vul --conditions none --build --workers 1`;
       post "ready" in Discord.
 - [x] **Sun Nov 29 - Wed Dec 2:** your test pairs: 40/40 jobs, logs on the Drive (Dec 1).
-- [x] **Report sections "Introduction" and "Related Work"** (DREA, VERA, RepoAudit,
+- [x] **Report sections "Introduction" and "Related Work"** (DREA, VERA,
       Self-Refine, JITVul): sent Fri Dec 11, 10:10-10:42 PM; both are in the report.
 - [x] **Assembling the report** in the shared TeXlyre project: done by Saksham (Dec 6-11).
 

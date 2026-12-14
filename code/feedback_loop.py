@@ -82,7 +82,7 @@ from core.verdict import parse_assessment
 from core import verifier as verifier_module
 
 CONDITIONS = ("self_refine", "explore", "verified", "filter")
-# filter = RepoAudit/VERA-style "verify then discard": run the verifier once on
+# filter = VERA-style "verify then discard": run the verifier once on
 # the round-0 answer and drop a VULNERABLE verdict if any trigger-path or
 # evidence claim is CONTRADICTED. No feedback, no extra LLM calls. It answers
 # "is correcting better than simply discarding?"

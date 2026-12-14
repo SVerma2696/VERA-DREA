@@ -68,7 +68,7 @@ follow-up step:
     the claims a VULNERABLE verdict rests on (where the bug is, how input reaches it, and
     the code that shows it); UNRESOLVED claims are not used, since incomplete is not
     the same as false.
-  \item \textbf{Filter}: the verify-then-discard approach of VERA~\cite{vera} and RepoAudit~\cite{repoaudit}: round
+  \item \textbf{Filter}: the verify-then-discard approach of VERA~\cite{vera}: round
     0's VULNERABLE answer is replaced by SECURE if any of those claims is CONTRADICTED.
     It makes no extra model calls.
 \end{itemize}
@@ -107,7 +107,7 @@ results in Section~\ref{sec:results} bear them out.
     the model has nothing to settle a disputed claim with, so it should change right and
     wrong answers alike. On the development pairs it fixed 2 versions and broke 3; on the
     test pairs, 22 and 21.
-  \item \textbf{Verify and discard} (Filter; VERA, RepoAudit). It is free, but it can only
+  \item \textbf{Verify and discard} (Filter; VERA). It is free, but it can only
     turn VULNERABLE into SECURE: it cannot recover a missed bug or correct an explanation,
     and it ignores claims that are only incomplete (UNRESOLVED), since settling them needs
     more reading. We kept it as a baseline. On the test pairs it reaches 24/80, not

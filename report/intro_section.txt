@@ -23,9 +23,7 @@ Records (SRRs) and automated consistency checks to detect errors in LLM-generate
 vulnerability explanations~\cite{vera}. These findings indicate that retrieving source
 code and reliably interpreting that evidence are distinct technical challenges.
 
-Existing work such as RepoAudit has also combined LLM exploration with
-demand-driven program analysis and path-feasibility validation~\cite{repoaudit}. However, it
-remains an open question whether structured reasoning-audit failures can actively
+It remains an open question whether structured reasoning-audit failures can actively
 guide subsequent repository exploration to correct flawed vulnerability hypotheses.
 In particular, it is unclear whether evidence-driven verification feedback can
 improve actual vulnerability classification accuracy---reducing false positives and

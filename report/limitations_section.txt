@@ -47,4 +47,13 @@ pair, where the ``vulnerable'' version already contains the redirect check and t
 commit only removes two \texttt{print} statements; our method answers SECURE there and is
 counted as wrong. Leaving this pair out does not change the comparison (19 against 28
 of 79 pairs); counting our answer as right would give 29/80. Such cases show that some disagreements with the benchmark are arguable
-rather than plainly wrong.
+rather than plainly wrong. More generally, the benchmark counts every VULNERABLE answer
+on a patched version as wrong, even one that names a different weakness that may be
+real; some of the 34 different-weakness false alarms in Section~\ref{sec:whyfp} may be
+of this kind.
+
+\paragraph{How we grouped the false alarms.} The groups in Table~\ref{tab:whyfp} rest on
+the CWE in the label and on verbatim quotes, so a report that names a neighbouring CWE
+for the fixed bug counts as a different weakness, and one that paraphrases the fix
+counts as not quoting it. The split of the different-weakness reports into hardening
+concerns and other claims is our own reading.

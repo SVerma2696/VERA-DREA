@@ -47,7 +47,11 @@ patched code. With DeepSeek V3.2, DREA calls 51 of the 80 patched test versions
 VULNERABLE. The fix is rarely out of reach: in 48 of these 51 versions, the lines the
 fix added are inside the target function that DREA is shown. Yet in 25 of them DREA's
 report quotes none of those lines, and in the other 23 it quotes the fix and still
-reports a vulnerability. A verifier that checks each claim against the code, including
+reports a vulnerability. Its verdict depends little on the fix: it gives the same answer
+to both versions of 49 of the 80 pairs. Most of its false alarms (34 of 51) are not even
+about the bug that was fixed: with that bug gone, the model reports a different, often
+speculative weakness, and when it does address the fix it argues a bypass in general
+terms without a concrete input (Section~\ref{sec:whyfp}). A verifier that checks each claim against the code, including
 whether a protection sits on the reported path, can make the model deal with the fix.
 Lucky hits are a second question, which we measure but do not target.
 

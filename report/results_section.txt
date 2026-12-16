@@ -40,10 +40,84 @@ in Section~\ref{sec:setup}.
   \label{fig:pairs}
 \end{figure}
 
+\subsection{Why DREA raises false alarms}
+\label{sec:whyfp}
+Before turning to our method, we examined all 51 of DREA's round-0 false alarms on the
+patched test versions. For each one we compared the report with the lines the fix added
+to the target function, with the CWE in the benchmark label, and with DREA's own report
+on the vulnerable version of the same pair. Table~\ref{tab:whyfp} sorts them into four
+groups.
+
+\begin{table}[t]
+  \caption{DREA's 51 round-0 false alarms on the patched test versions, by what the
+  report claims, and how many our method turns into a correct SECURE answer.}
+  \label{tab:whyfp}
+  \centering
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.58\columnwidth}rr@{}}
+    \toprule
+    What the report claims & Versions & Fixed by\\
+    & & ours \\
+    \midrule
+    A different weakness from the one fixed & 34 & 15 \\
+    The fixed weakness; quotes the fix and argues it can be bypassed & 10 & 5 \\
+    The fixed weakness; quotes none of the fix's lines & 4 & 1 \\
+    Fix lies outside the target function & 3 & 1 \\
+    \midrule
+    Total & 51 & 22 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{The verdict depends little on the fix.} DREA calls 109 of the 160 test
+versions VULNERABLE (68\%), although half of them are patched, and it gives the same
+verdict to both versions of 49 of the 80 pairs (39 of them VULNERABLE twice). Its
+answer is driven more by the function it is shown than by whether that function has
+been fixed.
+
+\paragraph{It is not a lack of reading.} In 48 of the 51 false alarms, the lines the fix
+added are inside the target function that DREA receives in its prompt. On the patched
+versions, DREA's round 0 made a median of 4 Explorer calls when it raised a false alarm
+and 3 when it answered correctly, and read about as much (a median of 1.4M against 1.5M
+Explorer tokens). The code it needs is in front of it; what fails is how it uses that
+code. This matches the observation behind VERA~\cite{vera} that retrieving code and
+reasoning correctly about it are separate problems.
+
+\paragraph{Most false alarms are about a different weakness.} Of the 48 false alarms
+whose fix lies in the target function, only 14 are about the weakness that was fixed. In 10 of these, the model quotes the fix and
+argues, in general terms, that it can be bypassed (``encoding techniques'', ``DNS
+manipulation'', ``directory prefix confusion''), without giving an input that gets past
+the check; in 4, it quotes none of the fix's lines and reasons as if the fix were absent.
+The other 34 name a different weakness, and only 7 of those match what DREA reported on
+the vulnerable version: with the fixed bug gone, the model finds a new issue to report.
+By our reading, about half of these (16) are hardening concerns or claims without a
+concrete exploit, such as timing side channels (4), information exposure (3), missing
+resource limits (3) and weak randomness (2); the rest are injection or path-traversal
+claims (12) and other issues (6). Some of these may be real weaknesses that the
+benchmark does not label, since it counts every VULNERABLE answer on patched code as
+wrong (Section~\ref{sec:limitations}).
+
+\paragraph{What this says about the model.} Three behaviours explain these numbers.
+First, the model reacts to the security-relevant operation (a redirect, a file path, a
+query), which is still there after the fix, rather than to the protection around it,
+even though DREA's prompt tells it not to assume a vulnerability from a dangerous
+pattern. Second, DREA's prompt sets an uneven burden of proof: VULNERABLE needs one
+concrete trigger path, but SECURE needs every security-relevant operation to be
+verified as protected, and the model must name exactly one issue. A model that cannot
+confirm every operation can always describe one it doubts, which fits the 34 reports
+that move to a different weakness; we did not test this directly, since it would mean
+changing DREA's prompt. Third, the model distrusts protections it cannot confirm and
+argues bypasses in general terms. Our verifier is aimed at the first and third
+behaviours: its protection check points at the guard on the reported path, the feedback
+rules ask for a concrete input that gets past it, and its quote and symbol checks reject
+claims the code does not support. That is why it fixes 15 of the 34 different-weakness
+reports, whose claims about other code are often unsupported, and 5 of the 10
+argued-bypass reports (Table~\ref{tab:whyfp}).
+
 \subsection{RQ1: Does verification feedback improve detection?}
 DREA catches 58 of the 80 real vulnerabilities (recall 0.725) but raises a false alarm on
-51 of the 80 patched versions (FPR 0.637): most of the time it does not take the fix into
-account (Section~\ref{sec:introduction}). Our method raises pairs right from 19 to 28
+51 of the 80 patched versions (FPR 0.637), for the reasons in
+Section~\ref{sec:whyfp}. Our method raises pairs right from 19 to 28
 (Figure~\ref{fig:pairs}), a significant difference (McNemar $p = 0.016$). The gain comes
 almost entirely from the patched versions: verification feedback turns 22 false alarms
 into correct SECURE answers, and FPR falls from 0.637 to 0.375. All 22 fixes are on

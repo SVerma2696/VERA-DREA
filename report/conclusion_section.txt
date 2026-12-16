@@ -5,7 +5,8 @@
 \label{sec:conclusion}
 
 DREA finds most real vulnerabilities in RepoPairBench but raises a false alarm on 51 of
-the 80 patched versions, usually because it ignores or argues around the check the fix added. VERA-DREA
+the 80 patched versions, usually not because it misses the fix's code but because it reports a different, often
+speculative weakness, or argues without a concrete input that the fix can be bypassed. VERA-DREA
 keeps DREA unchanged and adds a rule-based verifier whose findings go back to the model
 as targeted feedback. On the 80 held-out test pairs this raises pairs answered correctly
 from 19 to 28 (McNemar $p = 0.016$): 22 false alarms become correct SECURE answers and
